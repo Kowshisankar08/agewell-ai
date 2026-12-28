@@ -1,17 +1,26 @@
-function speakTamil(text) {
-  if (!("speechSynthesis" in window)) {
-    alert("Speech synthesis is not supported in this browser.");
-    return;
-  }
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = "ta-IN"; utter.rate = 0.92; utter.volume = 1;
-  const voices = window.speechSynthesis.getVoices();
-  utter.voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ta")) ||
-                voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-in")) ||
-                voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
-  if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-  String(text).split(/(?<=[.!?।])\s+/).filter(Boolean).forEach(part=>{const u2=new SpeechSynthesisUtterance(part);u2.lang=utter.lang;u2.rate=utter.rate;u2.volume=1;u2.voice=utter.voice;window.speechSynthesis.speak(u2);});
+
+function cleanForSpeech(text){
+  return String(text||"")
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu," ")
+    .replace(/[*#_~`>|\\\/\[\]{}()<>@^=+]/g," ")
+    .replace(/^\s*[-•·]\s*/gm," ")
+    .replace(/[,;:]/g," ")
+    .replace(/\s+/g," ").trim();
+}
+function speakTamil(text, onDone) {
+  if (!("speechSynthesis" in window)) { if(onDone) onDone(); return; }
+  text = cleanForSpeech(text);
+  if(!text){ if(onDone) onDone(); return; }
+  const chunks = text.match(/.{1,140}(\s|$)/g) || [text];
+  let i=0;
+  const next=()=>{
+    if(i>=chunks.length){ if(onDone) onDone(); return; }
+    const u=new SpeechSynthesisUtterance(chunks[i++].trim());
+    u.lang="ta-IN"; u.rate=0.95; u.volume=1;
+    u.onend=next; u.onerror=next;
+    window.speechSynthesis.speak(u);
+  };
+  next();
 }
 
 function startSpeechInput(targetInputId, lang = "ta-IN") {
@@ -61,7 +70,7 @@ async function sendCompanionMessage() {
     botDiv.textContent = reply;
     chatBox.appendChild(botDiv);
     chatBox.scrollTop = chatBox.scrollHeight;
-    speakTamil(reply);
+    if(!window._companionVoice) speakTamil(reply);
   } catch (err) {
     alert("Network error while reaching AgeWell AI.");
   }
@@ -95,12 +104,12 @@ function startBreathingExercise() {
 
 
 // ---- Voice-first (judge feedback): AI speaks first, then listens. No buttons. ----
-function speakThenListen(text, onTranscript, statusEl) {
+function speakThenListen(text, onTranscript, statusEl, lang) {
   const setStatus = (s) => { if (statusEl) statusEl.textContent = s; };
   const listen = () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { recordAndTranscribe(onTranscript, setStatus); return; }
-    const rec = new SR(); rec.lang = "ta-IN"; rec.interimResults = false;
+    const rec = new SR(); rec.lang = lang || "ta-IN"; rec.interimResults = false;
     setStatus("🎤 கேட்டுட்டு இருக்கேன்... சொல்லுங்க மா/பா");
     document.body.classList.add("listening");
     rec.onresult = (e) => { document.body.classList.remove("listening"); onTranscript(e.results[0][0].transcript); };
@@ -108,9 +117,10 @@ function speakThenListen(text, onTranscript, statusEl) {
     rec.onend = () => document.body.classList.remove("listening");
     try { rec.start(); } catch(e) {}
   };
-  if ("speechSynthesis" in window) {
+  if (!text) { listen(); } else if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = "ta-IN"; u.rate = 0.92; u.volume = 1;
+    text = cleanForSpeech(text);
+    const u = new SpeechSynthesisUtterance(text); u.lang = lang || "ta-IN"; u.rate = 0.92; u.volume = 1;
     const vs = window.speechSynthesis.getVoices();
     u.voice = vs.find(v => v.lang && v.lang.toLowerCase().startsWith("ta")) ||
               vs.find(v => v.lang && v.lang.toLowerCase().startsWith("en")) || null;
@@ -125,6 +135,10 @@ function autoGreet(text, onTranscript, statusEl) {
   let started = false;
   const go = () => { if (started) return; started = true; speakThenListen(text, onTranscript, statusEl); };
   setTimeout(go, 800);
+  // iPhone: audio needs one tap first. First tap anywhere starts greeting.
+  const tapGo=(e)=>{ if(e.target.closest && e.target.closest(".big-mic")) return; go(); };
+  document.addEventListener("touchend", tapGo, { once: true });
+  document.addEventListener("click", tapGo, { once: true });
 }
 
 
