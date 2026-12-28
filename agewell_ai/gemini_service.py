@@ -29,8 +29,14 @@ class _Models:
         if sys_inst: body["systemInstruction"]={"parts":[{"text":sys_inst}]}
         temp=getattr(config,"temperature",None) if config else None
         if temp is not None: body["generationConfig"]={"temperature":temp}
-        url=f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        r=requests.post(url, headers={"x-goog-api-key":Config.GEMINI_API_KEY,"Content-Type":"application/json"}, json=body, timeout=60)
+        models=[model,"gemini-3.5-flash","gemini-flash-latest","gemini-3.6-flash"]
+        last=None
+        for m in dict.fromkeys(models):
+            url=f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
+            r=requests.post(url, headers={"x-goog-api-key":Config.GEMINI_API_KEY,"Content-Type":"application/json"}, json=body, timeout=60)
+            if r.status_code in (404,429,500,502,503):
+                last=r; continue
+            break
         r.raise_for_status()
         data=r.json()
         text=data["candidates"][0]["content"]["parts"][0]["text"]
@@ -277,7 +283,7 @@ def guide_all_steps(image_path: str, goal: str) -> str:
     system_instruction = (
         "You are AgeWell AI guiding a senior citizen in simple Tamil. "
         "Look at the photo, identify the object/appliance and its visible buttons/knobs/parts. "
-        "Give ALL steps at one shot as a numbered list (Step 1, Step 2, ...), each step one short simple Tamil sentence. "
+        "Give ALL steps at one shot as a numbered list. Each step MUST have a heading AND 2-3 simple Tamil sentences explaining exactly what to do, which button/knob to touch (describe its colour/position from the photo), and what will happen next. Never give only step headings without explanation. "
         "Safety: never guide dangerous electrical wiring, medical procedures or hazardous tasks; warn and ask family help instead."
     )
     try:
