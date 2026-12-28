@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>⏰ Reminder</h2><p id="voiceStatus" class="voice-status">வணக்கம் மா/பா 🙏</p><button type="button" class="big-mic" id="bigMic">🎤</button>
+  <p class="muted">Add a reminder by voice/natural language or manually.</p>
+  <form method="POST">
+    <input type="hidden" name="action" value="natural">
+    <label>Speak or type naturally (e.g., "காலை 8 மணிக்கு மாத்திரை சாப்பிட நினைவூட்டு")</label>
+    <input id="naturalReminderInput" type="text" name="natural_text" required>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-accent" onclick="startSpeechInput('naturalReminderInput', 'ta-IN')">🎤 Speak Reminder</button>
+      <button type="submit" class="btn">Add with AI</button>
+      <button type="button" class="btn btn-outline" onclick="requestReminderNotification()">🔔 Enable Notifications</button>
+    </div>
+  </form>
+</div>
+
+<div class="card" style="display:none">
+  <h3>Add Manually</h3>
+  <form method="POST">
+    <input type="hidden" name="action" value="manual">
+    <label>Title</label>
+    <input type="text" name="title" required>
+    <label>Category</label>
+    <select name="category">
+      <option value="medicine">Medicine</option>
+      <option value="water">Water</option>
+      <option value="exercise">Walking / Exercise</option>
+      <option value="doctor">Doctor Appointment</option>
+      <option value="bill">Bill Payment</option>
+      <option value="general">General</option>
+    </select>
+    <label>Date</label>
+    <input type="date" name="reminder_date" value="{{ today }}">
+    <label>Time</label>
+    <input type="time" name="reminder_time" value="09:00">
+    <button type="submit" class="btn">Save Reminder</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Your Reminders</h3>
+  {% for r in reminders %}
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5ebe8;padding:12px 0;gap:12px;flex-wrap:wrap;">
+      <div class="{{ 'done' if r['is_completed'] else '' }}">
+        <strong>{{ r['title'] }}</strong><br>
+        <span class="muted">{{ r['reminder_date'] }} at {{ r['reminder_time'] }} · {{ r['category'] }}</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <form method="POST" action="{{ url_for('toggle_reminder', reminder_id=r['id']) }}">
+          <button type="submit" class="btn btn-outline">{{ 'Undo' if r['is_completed'] else 'Done' }}</button>
+        </form>
+        <form method="POST" action="{{ url_for('delete_reminder', reminder_id=r['id']) }}">
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <p class="muted">No reminders yet.</p>
+  {% endfor %}
+</div>
+<script>
+const statusEl=document.getElementById('voiceStatus');
+async function createReminder(text){
+  const low=text.toLowerCase();
+  if(low.includes('delete')||low.includes('done')||low.includes('mudinjiduchu')||low.includes('mudinjachu')||low.includes('mudichu')||low.includes('முடிச்சு')||low.includes('முடிஞ்சு')||low.includes('அழி')){
+    const res=await fetch('/api/reminders/voice-delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+    const data=await res.json();
+    statusEl.textContent=data.message; speakTamil(data.message);
+    setTimeout(()=>location.reload(),2500); return;
+  }
+  document.getElementById('naturalReminderInput').value=text;
+  statusEl.textContent='Reminder வச்சுட்டு இருக்கேன் மா/பா...';
+  document.querySelector('form').submit();
+}
+document.getElementById('bigMic').addEventListener('click',()=>speakThenListen('நாளைக்கு என்ன வேலைக்கு reminder வேணும்? சொல்லுங்க மா/பா',createReminder,statusEl));
+autoGreet('நாளைக்கு என்ன வேலைக்கு reminder வேணும்? சொல்லுங்க மா/பா',createReminder,statusEl);
+</script>
+{% endblock %}

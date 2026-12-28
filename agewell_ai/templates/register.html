@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width:560px;margin:24px auto;">
+  <h2>Create Account / புதிய கணக்கு</h2>
+  <form method="POST">
+    <label>Full Name *</label>
+    <input type="text" name="full_name" required>
+    <label>Email *</label>
+    <input type="email" name="email" required>
+    <label>Password *</label>
+    <input type="password" name="password" required>
+    <label>Age</label>
+    <input type="number" name="age" min="18" max="120">
+    <label>Preferred Language</label>
+    <select name="preferred_language">
+      <option value="ta">தமிழ் (Tamil)</option>
+      <option value="en">English</option>
+    </select>
+    <label>Interests (e.g., Walking, Music, Reading, Gardening)</label>
+    <input type="text" name="interests">
+    <label>Trusted Family Contact Name</label>
+    <input type="text" name="trusted_contact_name">
+    <label>Trusted Family Contact Phone</label>
+    <input type="text" name="trusted_contact_phone">
+    <button type="submit" class="btn btn-lg" style="width:100%;">Register</button>
+  </form>
+  <p style="margin-top:16px;">Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+</div>
+{% endblock %}

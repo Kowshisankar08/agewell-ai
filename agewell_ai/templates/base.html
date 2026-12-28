@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgeWell AI — Remind. Protect. Calm. Guide.</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=15) }}">
+</head>
+<body>
+  <header class="navbar">
+    <a href="{{ url_for('index') }}" class="brand">🌿 AgeWell AI</a>
+    {% if session.get('user_id') %}
+    <nav class="nav-links">
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('companion') }}">Companion</a>
+      <a href="{{ url_for('reminders') }}">Reminders</a>
+      <a href="{{ url_for('guidance') }}">Photo Guide</a>
+      <a href="{{ url_for('scam_check') }}">Scam Check</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </nav>
+    {% endif %}
+  </header>
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='js/main.js', v=15) }}"></script>
+</body>
+</html>

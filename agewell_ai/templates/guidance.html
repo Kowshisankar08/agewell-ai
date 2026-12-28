@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>📷 Photo Guide</h2>
+  <p id="voiceStatus" class="voice-status">Camera la object ah kaatunga maa/paa</p>
+  <div style="text-align:center">
+    <video id="camVideo" autoplay playsinline style="width:100%;max-width:640px;border-radius:16px;background:#000"></video>
+    <img id="camPreview" style="display:none;width:100%;max-width:640px;border-radius:16px">
+    <canvas id="camCanvas" style="display:none"></canvas>
+    <button type="button" class="big-mic" id="captureBtn" aria-label="Photo edu">📷</button>
+    <p class="voice-status">Periya button ah thottu photo edunga</p>
+  </div>
+  <div id="guideResult" class="bubble bubble-model" style="display:none;white-space:pre-wrap"></div>
+</div>
+<script>
+const statusEl=document.getElementById('voiceStatus');
+let photoBlob=null;
+async function startCamera(){
+  try{ const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+       document.getElementById('camVideo').srcObject=s; }
+  catch(e){ statusEl.textContent='Camera open aagala maa/paa. Browser la Allow click pannunga'; }
+}
+startCamera();
+document.getElementById('captureBtn').addEventListener('click',()=>{
+  const v=document.getElementById('camVideo'), c=document.getElementById('camCanvas');
+  c.width=v.videoWidth||640; c.height=v.videoHeight||480;
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  c.toBlob((blob)=>{
+    photoBlob=blob;
+    const img=document.getElementById('camPreview');
+    img.src=URL.createObjectURL(blob); img.style.display='block';
+    v.style.display='none';
+    speakThenListen('Photo vandhuruchu மா/பா. What can I help you? இதை வச்சு என்ன செய்யணும்? சொல்லுங்க', askGuide, statusEl);
+  },'image/jpeg',0.9);
+});
+async function askGuide(goal){
+  statusEl.textContent='கொஞ்சம் wait பண்ணுங்க மா/பா, photo paathutu iruken...';
+  const fd=new FormData(); fd.append('photo', photoBlob, 'photo.jpg'); fd.append('goal', goal);
+  try{
+    const res=await fetch('/api/guide',{method:'POST',body:fd});
+    const data=await res.json();
+    const box=document.getElementById('guideResult');
+    statusEl.textContent='🔊 Kelunga மா/பா...';
+    speakTamil(data.instruction);
+    const lines=data.instruction.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+    box.innerHTML='<ul style="font-size:24px;line-height:1.7;text-align:left">'+lines.map(l=>'<li>'+l.replace(/</g,'&lt;')+'</li>').join('')+'</ul>';
+    setTimeout(()=>{ box.style.display='block'; statusEl.textContent='Steps ready மா/பா 👇'; },1200);
+  }catch(e){ statusEl.textContent='Sorry மா/பா, thiripi photo eduthu sollunga'; }
+}
+</script>
+{% endblock %}

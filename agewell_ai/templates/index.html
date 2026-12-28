@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h1>வணக்கம், {{ user['full_name'] }}!</h1>
+  <p id="voiceStatus" class="voice-status">வணக்கம் மா/பா 🙏</p><button type="button" class="big-mic" id="bigMic">🎤</button><p class="muted">Remind. Protect. Calm. Guide. — You have <strong>{{ upcoming_count }}</strong> upcoming reminder(s).</p>
+</div>
+
+<div class="grid">
+  <a class="tile" href="{{ url_for('companion') }}">
+    <h3>🎤 Tamil Voice Companion</h3>
+    <p class="muted">Speak or type in Tamil/English and listen to friendly answers.</p>
+  </a>
+  <a class="tile" href="{{ url_for('reminders') }}">
+    <h3>⏰ Daily Reminders</h3>
+    <p class="muted">Medicine, water, walking, doctor visits, and bill payments.</p>
+  </a>
+  <a class="tile" href="{{ url_for('guidance') }}">
+    <h3>📷 Step-by-Step Photo Guide</h3>
+    <p class="muted">Upload a photo and get simple one-step-at-a-time guidance.</p>
+  </a>
+  <a class="tile" href="{{ url_for('scam_check') }}">
+    <h3>🛡️ Scam Protection</h3>
+    <p class="muted">Check suspicious SMS, WhatsApp messages, screenshots, or calls.</p>
+  </a>
+</div>
+
+{% if upcoming_reminders %}
+<div class="card" style="margin-top:18px;">
+  <h3>Upcoming Reminders</h3>
+  <ul>
+    {% for r in upcoming_reminders %}
+      <li><strong>{{ r['title'] }}</strong> — {{ r['reminder_date'] }} at {{ r['reminder_time'] }} ({{ r['category'] }})</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+<script>
+const statusEl=document.getElementById('voiceStatus');
+function goWhere(text){
+  statusEl.textContent='Neenga sonnadhu: '+text;
+  const t=text.toLowerCase();
+  const routes=[
+    [['companion','pesu','pesanum','talk','தோழன்','பேச','கம்பானியன்'], '{{ url_for("companion") }}'],
+    [['reminder','remind','நினைவு','மாத்திரை','ரிமைண்டர்'], '{{ url_for("reminders") }}'],
+    [['photo','guide','camera','washing','foto','படம்','கேமரா','போட்டோ','கைடு'], '{{ url_for("guidance") }}'],
+    [['scam','message','protect','மோசடி','சந்தேகம்','ஸ்கேம்'], '{{ url_for("scam_check") }}'],
+    [['calm','mood','wellbeing','மனசு','சோகம்','தனிமை','அமைதி'], '{{ url_for("wellbeing") }}'],
+    [['friend','நண்பர்'], '{{ url_for("friends") }}'],
+  ];
+  for(const [keys,url] of routes){ if(keys.some(k=>t.includes(k))){ window.location.href=url; return; } }
+  statusEl.textContent='மன்னிக்கவும் மா/பா, சரியா புரியல. Periya mic ah thottu thiripi sollunga: Companion / Reminder / Photo Guide / Scam Check';
+}
+document.getElementById('bigMic').addEventListener('click',()=>speakThenListen('வணக்கம் மா/பா, எதுக்குள்ள போகணும்? சொல்லுங்க',goWhere,statusEl));
+autoGreet('வணக்கம் மா/பா, எதுக்குள்ள போகணும்? சொல்லுங்க',goWhere,statusEl);
+</script>
+{% endblock %}

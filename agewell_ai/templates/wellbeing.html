@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>💛 Emotional Wellbeing Support</h2>
+  <p class="muted">A gentle space for daily check-ins. For serious distress, please call a trusted family member or Tele-MANAS (14416) / Emergency (112).</p>
+  <form method="POST">
+    <label>How are you feeling today?</label>
+    <select name="mood">
+      <option value="Happy">Happy (மகிழ்ச்சி)</option>
+      <option value="Calm">Calm (அமைதி)</option>
+      <option value="Sad">Sad (சோகம்)</option>
+      <option value="Lonely">Lonely (தனிமை)</option>
+      <option value="Anxious">Anxious (பதற்றம்)</option>
+      <option value="Stressed">Stressed (மன அழுத்தம்)</option>
+    </select>
+    <label>Would you like to share a note? (optional)</label>
+    <textarea name="note" rows="3"></textarea>
+    <button type="submit" class="btn btn-lg">Check In</button>
+  </form>
+</div>
+
+{% if latest_reply %}
+<div class="card">
+  <h3>Supportive Message</h3>
+  <p>{{ latest_reply }}</p>
+  <button type="button" class="btn btn-outline" onclick="speakTamil({{ latest_reply|tojson }})">🔊 Read Aloud</button>
+</div>
+{% endif %}
+
+<div class="card" style="text-align:center;">
+  <h3>Guided Breathing Exercise</h3>
+  <div id="breathingCircle" class="breathing-circle">தயார்</div>
+  <button type="button" class="btn" onclick="startBreathingExercise()">Start Breathing Guide</button>
+</div>
+
+{% if logs %}
+<div class="card">
+  <h3>Mood History</h3>
+  {% for log in logs %}
+    <p><strong>{{ log['mood'] }}</strong> — {{ log['created_at'] }}<br><span class="muted">{{ log['note'] }}</span></p>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

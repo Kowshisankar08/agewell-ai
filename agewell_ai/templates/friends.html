@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>🤝 Connect with Friends</h2>
+  <form method="POST">
+    <input type="hidden" name="action" value="update_profile">
+    <label>Age</label>
+    <input type="number" name="age" value="{{ me['age'] or '' }}">
+    <label>Preferred Language</label>
+    <select name="preferred_language">
+      <option value="ta" {% if me['preferred_language']=='ta' %}selected{% endif %}>தமிழ் (Tamil)</option>
+      <option value="en" {% if me['preferred_language']=='en' %}selected{% endif %}>English</option>
+    </select>
+    <label>Interests</label>
+    <input type="text" name="interests" value="{{ me['interests'] or '' }}">
+    <label>Short Bio</label>
+    <textarea name="bio" rows="2">{{ me['bio'] or '' }}</textarea>
+    <button type="submit" class="btn">Update Profile</button>
+  </form>
+</div>
+
+{% if incoming %}
+<div class="card">
+  <h3>Incoming Friend Requests</h3>
+  {% for req in incoming %}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span><strong>{{ req['full_name'] }}</strong> ({{ req['age'] or 'Senior' }}) — {{ req['interests'] }}</span>
+      <form method="POST">
+        <input type="hidden" name="action" value="accept">
+        <input type="hidden" name="connection_id" value="{{ req['id'] }}">
+        <button type="submit" class="btn">Accept</button>
+      </form>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Discover Other Seniors</h3>
+  {% for o in others %}
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5ebe8;padding:10px 0;gap:10px;flex-wrap:wrap;">
+      <div>
+        <strong>{{ o['full_name'] }}</strong> ({{ o['age'] or 'Senior' }} · {{ o['preferred_language'] }})<br>
+        <span class="muted">Interests: {{ o['interests'] or 'Not listed' }}</span>
+      </div>
+      <form method="POST">
+        <input type="hidden" name="action" value="connect">
+        <input type="hidden" name="receiver_id" value="{{ o['id'] }}">
+        <button type="submit" class="btn btn-outline">Connect</button>
+      </form>
+    </div>
+  {% else %}
+    <p class="muted">No other users yet. Register a second account to demo this feature!</p>
+  {% endfor %}
+</div>
+
+{% if accepted %}
+<div class="card">
+  <h3>Your Friends</h3>
+  <ul>
+    {% for f in accepted %}
+      <li><strong>{{ f['full_name'] }}</strong> — {{ f['interests'] }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <p id="voiceStatus" class="voice-status">வணக்கம் மா/பா 🙏</p><button type="button" class="big-mic" id="bigMic">🎤</button>
+  <h2>🛡️ Scam Message &amp; Call Protection</h2>
+  <p class="muted">Never share OTPs, passwords, or bank details with anyone. AI results are helpful warnings, not a guarantee of safety.</p>
+  <form method="POST" enctype="multipart/form-data">
+    <label>Type</label>
+    <select name="input_type">
+      <option value="sms">SMS Message</option>
+      <option value="whatsapp">WhatsApp Message</option>
+      <option value="call">Suspicious Phone Call Description</option>
+      <option value="screenshot">Screenshot</option>
+    </select>
+    <label>Paste suspicious message or describe the call</label>
+    <textarea name="content" rows="4" placeholder="Paste message here..."></textarea>
+    <label>Or upload a screenshot</label>
+    <input type="file" name="screenshot" accept="image/*">
+    <button type="submit" class="btn btn-lg btn-danger">Check for Scam</button>
+  </form>
+</div>
+
+{% if result %}
+<div class="card">
+  <h3>Result:
+    <span class="badge badge-{{ result['risk_level']|lower }}">{{ result['risk_level'] }} Risk</span>
+  </h3>
+  {% if result['suspicious_phrases'] %}
+    <p><strong>Suspicious phrases:</strong> {{ result['suspicious_phrases']|join(', ') }}</p>
+  {% endif %}
+  <p><strong>Why:</strong> {{ result['reasons_ta'] }}</p>
+  <p><strong>What to do:</strong> {{ result['actions_ta'] }}</p>
+  <button type="button" class="btn btn-outline" onclick="speakTamil({{ (result['reasons_ta'] ~ ' ' ~ result['actions_ta'])|tojson }})">🔊 Listen in Tamil</button>
+</div>
+{% endif %}
+
+{% if history %}
+<div class="card">
+  <h3>Recent Checks</h3>
+  {% for h in history %}
+    <p><span class="badge badge-{{ h['risk_level']|lower }}">{{ h['risk_level'] }}</span> — {{ h['content_snippet'] }}</p>
+  {% endfor %}
+</div>
+{% endif %}
+<script>
+const statusEl=document.getElementById('voiceStatus');
+function scamByVoice(text){
+  const ta=document.querySelector('textarea[name="content"]');
+  if(ta){ ta.value=text; statusEl.textContent='Check pannitu iruken maa/paa...'; ta.closest('form').submit(); }
+}
+document.getElementById('bigMic').addEventListener('click',()=>speakThenListen('சந்தேகமான message ah sollunga மா/பா, illa screenshot photo upload pannunga',scamByVoice,statusEl));
+autoGreet('சந்தேகமான message ah sollunga மா/பா, illa screenshot photo upload pannunga',scamByVoice,statusEl);
+{% if result %}const scamResultText={{ ('Idhu ' ~ result['risk_level'] ~ ' risk. ' ~ result['reasons_ta'] ~ ' ' ~ result['actions_ta'])|tojson }}; statusEl.textContent='Result ready maa/paa, screen ah thottu kelunga'; document.addEventListener('touchend',()=>speakTamil(scamResultText),{once:true}); document.addEventListener('click',()=>speakTamil(scamResultText),{once:true}); setTimeout(()=>speakTamil(scamResultText),1000);{% endif %}
+</script>
+{% endblock %}

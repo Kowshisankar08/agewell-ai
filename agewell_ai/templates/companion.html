@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="text-align:center">
+  <h2>🎤 AgeWell Voice Companion</h2>
+  <p id="voiceState" class="voice-status">Ready 🙏</p>
+  <button type="button" class="big-mic" id="bigMic" aria-label="Speak">🎤</button>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0">
+    <select id="voiceLang" style="font-size:20px;padding:10px">
+      <option value="ta-IN">தமிழ்</option><option value="en-IN">English</option>
+    </select>
+    <button type="button" class="btn btn-outline" id="muteBtn">🔊 Sound On</button>
+    <button type="button" class="btn btn-outline" id="replayBtn">↻ Replay</button>
+    <button type="button" class="btn btn-danger" id="endBtn">End</button>
+  </div>
+  <div id="chatBox" class="chat-box" style="text-align:left;font-size:22px">
+    {% for m in messages %}<div class="bubble bubble-{{ m['role'] }}">{{ m['message'] }}</div>{% endfor %}
+  </div>
+  <input id="companionInput" type="text" placeholder="Type panna virumbina inga..." style="opacity:.6">
+</div>
+<script>
+window._companionVoice=true;
+const stateEl=document.getElementById('voiceState');
+let muted=false,lastReply='',active=false,currentRec=null;
+function setState(s){stateEl.textContent=s;}
+function addBubble(text,role){const d=document.createElement('div');d.className='bubble bubble-'+role;d.textContent=text;const box=document.getElementById('chatBox');box.appendChild(d);box.scrollTop=box.scrollHeight;}
+async function askCompanion(text){
+  addBubble(text,'user'); setState('Thinking... 🤔');
+  try{
+    const res=await fetch('/api/companion/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});
+    const data=await res.json(); lastReply=data.reply||'Sorry maa/paa, thiripi sollunga.';
+  }catch(e){ lastReply='Sorry maa/paa, network problem. Thiripi try pannunga.'; }
+  addBubble(lastReply,'model');
+  if(muted){ setState('Ready 🙏'); listen(); }
+  else { setState('Speaking... 🔊'); speakThenListen(lastReply,askCompanion,stateEl,document.getElementById('voiceLang').value); }
+}
+function listen(){
+  if(!active) return; setState('Listening... 🎤 Sollunga maa/paa');
+  speakThenListen('',askCompanion,stateEl,document.getElementById('voiceLang').value);
+}
+document.getElementById('bigMic').addEventListener('click',()=>{
+  if(active){ active=false; window.speechSynthesis.cancel(); setState('Ready 🙏'); return; }
+  active=true;
+  const greet=document.getElementById('voiceLang').value.startsWith('ta')?'வணக்கம் மா/பா, சொல்லுங்க, உங்களுக்கு என்ன வேணும்?':'Hello, please tell me, how can I help you?';
+  setState('Speaking... 🔊'); speakThenListen(greet,askCompanion,stateEl,document.getElementById('voiceLang').value);
+});
+document.getElementById('muteBtn').addEventListener('click',e=>{muted=!muted;e.target.textContent=muted?'🔇 Muted':'🔊 Sound On';if(muted)window.speechSynthesis.cancel();});
+document.getElementById('replayBtn').addEventListener('click',()=>{if(lastReply&&!muted)speakTamil(lastReply);});
+document.getElementById('endBtn').addEventListener('click',()=>{active=false;window.speechSynthesis.cancel();setState('Ready 🙏');});
+</script>
+{% endblock %}
