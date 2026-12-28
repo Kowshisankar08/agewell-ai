@@ -1,0 +1,54 @@
+AgeWell AI — Submission Answers
+
+Project Title
+AgeWell AI — Intelligent Daily Companion for Senior Citizens
+
+Tagline
+Remind. Protect. Calm. Guide.
+
+Problem Statement
+Senior citizens often forget important daily tasks such as taking medicines, drinking water, going for walks, attending doctor visits, and paying bills. They also face difficulty in using smartphones, understanding English messages, completing daily activities, and identifying scam SMS, WhatsApp messages, and fake bank calls. In addition, many elderly people feel lonely, anxious, or mentally stressed when family members are away. Existing reminder and chatbot applications only send notifications or reply with text; they do not understand the senior citizen’s real situation, emotional state, language difficulty, or safety risk. Therefore, there is a need for an intelligent, simple, and safe daily companion that supports senior citizens in their own language.
+
+Abstract
+AgeWell AI is a Gemini-powered web application designed to support elderly people in daily life. It provides Tamil voice companion support, intelligent daily reminders, step-by-step photo guidance, scam message and call protection, emotional wellbeing support, and friend connection features. Using Google Gemini API, the application understands text, voice, images, screenshots, mood, and user context, and responds with simple, safe, and actionable guidance. The project is developed using Python Flask, SQLite, HTML, CSS, and JavaScript. AgeWell AI improves independence, safety, mental peace, and digital confidence among senior citizens.
+
+Target Users
+Senior citizens, elderly people living alone, people with low digital literacy, and family members who want to support aged parents or grandparents.
+
+Features
+1. Tamil Voice Companion with speech-to-text and text-to-speech.
+2. Intelligent Daily Reminders for medicine, water, walk, doctor visit, and bills.
+3. Step-by-Step Photo Guidance using Gemini vision.
+4. Scam Message and Call Protection for SMS, WhatsApp, screenshots, and fake calls.
+5. Emotional Wellbeing Support with mood check-in, breathing, and safety helplines.
+6. Connect with Friends based on interests.
+
+Technical Implementation
+Backend: Python Flask. Database: SQLite. Frontend: HTML, CSS, JavaScript. Gemini integration: Google Gen AI SDK. Project structure is modular with app.py for routes, database.py for database, gemini_service.py for Gemini calls, templates for pages, and static files for CSS/JavaScript. User registration, login, reminders, chat history, mood records, uploads, and friend requests are handled through Flask routes and stored in SQLite.
+
+Gemini Integration and Effective Use
+Gemini is used meaningfully for Tamil companion conversation, natural-language reminder understanding, photo-based task guidance, scam risk analysis from text/screenshot/call description, and wellbeing support based on mood. It is multimodal because it understands text, voice-converted text, images, screenshots, language, emotion, and context together. API key is stored in .env and not handled by senior users. Safe fallback responses are used if Gemini output fails.
+
+Design and User Experience
+The design is senior-friendly with large text, large buttons, simple Tamil/English language, clear navigation, and one clear action per page. User flow is simple: register/login, choose feature, speak/tap/upload, receive simple guidance.
+
+Functionality and Completion
+The core solution is complete and runnable. Register, login, home dashboard, companion, reminders, photo guidance, scam check, wellbeing, and friends pages are implemented. Database initializes automatically. The app runs locally using Flask.
+
+Learning and Experimentation
+We learned Gemini API integration, prompt design, Flask routing, SQLite database design, file upload handling, speech-to-text, text-to-speech, safety handling, and senior-friendly UI design. We iterated the design to remove API key handling from senior users, add Tamil support, simplify user flow, and add scam safety warnings.
+
+Innovation / Uniqueness
+Other apps remind or chat. AgeWell AI understands the senior citizen’s real situation through voice, photo, message, and mood, then acts by reminding, protecting, calming, and guiding one step at a time in Tamil.
+
+Safety and Limitations
+AgeWell AI does not diagnose medical or mental-health conditions and does not replace doctors or family. It warns users not to share OTP, PIN, or password, gives cybercrime reporting route 1930, Tele-MANAS 14416, and emergency 112. API key must be kept private in .env and never uploaded to GitHub or submission zip.
+
+How to Run
+Extract zip, open agewell_ai folder, create virtual environment, install requirements.txt, copy .env.example to .env, add GEMINI_API_KEY, run python app.py, open http://127.0.0.1:5000, register and login.
+
+Future Scope
+Android app with automatic SMS/notification scanning permission, family dashboard, wearable health integration, multilingual support for more Indian languages, doctor appointment booking, emergency location sharing, and offline voice support.
+
+Conclusion
+AgeWell AI supports senior citizens to live safely, independently, and confidently in the digital world.
